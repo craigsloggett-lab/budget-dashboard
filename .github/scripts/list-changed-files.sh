@@ -6,9 +6,16 @@
 
 set -euf
 
+die() {
+  printf '%s\n' "$1" >&2
+  exit 1
+}
+
 : "${GITHUB_OUTPUT:?GITHUB_OUTPUT is required}"
 
-changed="$(git diff --name-only)"
+command -v git >/dev/null 2>&1 || die "git is required."
+
+changed="$(git diff --name-only)" || die "Couldn't list the changed files."
 
 {
   printf 'files<<EOF\n'

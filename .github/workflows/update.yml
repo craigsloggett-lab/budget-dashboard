@@ -14,7 +14,7 @@ permissions: {}
 
 jobs:
   tool:
-    name: ${{ matrix.tool }}
+    name: Bump ${{ matrix.tool }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
@@ -24,7 +24,6 @@ jobs:
           - tool: govulncheck
             scope: build
             endpoint: https://proxy.golang.org/golang.org/x/vuln/@latest
-            jq_filter: .Version
             files:
               - path: .github/workflows/security.yml
                 key: >-
@@ -36,7 +35,6 @@ jobs:
           - tool: golangci-lint
             scope: build
             endpoint: https://proxy.golang.org/github.com/golangci/golangci-lint/v2/@latest
-            jq_filter: .Version
             files:
               - path: .github/workflows/lint.yml
                 key: >-
@@ -56,7 +54,6 @@ jobs:
         env:
           TOOL: ${{ matrix.tool }}
           ENDPOINT: ${{ matrix.endpoint }}
-          JQ_FILTER: ${{ matrix.jq_filter }}
         run: sh .github/scripts/resolve-latest-version.sh
         shell: sh
 
