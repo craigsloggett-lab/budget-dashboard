@@ -21,10 +21,7 @@ permissions:
 jobs:
   release:
     name: GitHub
-    # Prevent an initial run on repository creation using this template.
-    # Remove the repository check in repositories created from this template.
-    if: >-
-      github.event.workflow_run.conclusion == 'success' && github.repository == 'craigsloggett-lab/go-project-template'
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 

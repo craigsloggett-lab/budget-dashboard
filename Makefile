@@ -1,4 +1,4 @@
-APP_NAME              := app # Update this to match the directory name under cmd/.
+APP_NAME              := budget-dashboard
 BUILD_DIR             := .local/builds
 PLATFORMS             := linux/amd64 linux/arm64 darwin/amd64 darwin/arm64
 GOLANGCI_LINT_VERSION := v2.12.2
