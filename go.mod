@@ -1,3 +1,3 @@
-module github.com/UPDATE_ME
+module github.com/craigsloggett-lab/budget-dashboard
 
 go 1.26.0

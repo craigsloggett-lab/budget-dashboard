@@ -1,16 +1,37 @@
-# go-project-template
+# budget-dashboard
 
-A GitHub repository template to be used as a starting point for projects written in Go.
+A dashboard for tracking a personal budget.
+
+The project is a new Go module, and the entry point in `cmd/budget-dashboard`
+is a skeleton that does not yet implement the dashboard.
 
 ## Usage
 
-The following files require your attention immediately after creating a
-repository from this template:
+Build the binaries for every supported platform into `.local/builds`:
 
-- [ ] `.github/CODEOWNERS`
-- [ ] `.github/workflows/lint.yml`
-- [ ] `.github/workflows/release.yml`
-- [ ] `cmd/app/main.go`
-- [ ] `go.mod`
-- [ ] `Makefile`
-- [ ] `README.md`
+```sh
+make build
+```
+
+Run the application from source:
+
+```sh
+go run ./cmd/budget-dashboard
+```
+
+## Development
+
+| Command       | Purpose                                         |
+| ------------- | ----------------------------------------------- |
+| `make lint`   | Run every linter, the same set CI runs.         |
+| `make test`   | Run the tests with the race detector.           |
+| `make format` | Format the Go source files.                     |
+| `make update` | Update the Go dependencies.                     |
+| `make clean`  | Remove the local build artifacts.               |
+
+`make lint` needs `yamllint`, `actionlint`, and `shellcheck` installed locally.
+The Go linters are fetched with `go run`.
+
+## License
+
+Released under the [MIT License](LICENSE).
