@@ -1,6 +1,7 @@
 extends: relaxed
 
-ignore-from-file: .gitignore
+ignore-from-file:
+  - .gitignore
 
 rules:
   comments:
@@ -30,8 +31,10 @@ rules:
     indent-sequences: true
 
   quoted-strings:
+    level: error
     quote-type: single
     required: only-when-needed
 
   line-length:
+    level: error
     max: 120

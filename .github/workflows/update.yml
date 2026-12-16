@@ -22,7 +22,7 @@ jobs:
         - tool: govulncheck
           scope: build
           files:
-            - path: .github/workflows/lint.yml
+            - path: .github/workflows/security.yml
               key: >-
                 .jobs.govulncheck.steps[] |
                 select(.env.GOVULNCHECK_VERSION) |
