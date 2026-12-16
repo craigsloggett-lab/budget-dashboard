@@ -25,12 +25,12 @@ go run ./cmd/budget-dashboard
 | ------------- | ----------------------------------------------- |
 | `make lint`   | Run every linter, the same set CI runs.         |
 | `make test`   | Run the tests with the race detector.           |
-| `make format` | Format the YAML, Go, and web asset files.       |
+| `make format` | Format the YAML and Go files.                   |
 | `make update` | Update the Go dependencies.                     |
 | `make clean`  | Remove the local build artifacts.               |
 
 `make lint` and `make format` need `yamlfmt`, `yamllint`, `actionlint`, and
-`biome` installed locally. `golangci-lint` and `govulncheck` are fetched with
+`vale` installed locally. `golangci-lint` and `govulncheck` are fetched with
 `go run`.
 
 ## License

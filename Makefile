@@ -12,7 +12,7 @@ all: lint test build
 
 # Formatting
 
-.PHONY: format-yamlfmt format-gofumpt format-biome
+.PHONY: format-yamlfmt format-gofumpt
 
 format-yamlfmt:
 	yamlfmt .
@@ -20,14 +20,11 @@ format-yamlfmt:
 format-gofumpt:
 	$(GOLANGCI_LINT) fmt ./...
 
-format-biome:
-	biome format --write .
-
-format: format-yamlfmt format-gofumpt format-biome
+format: format-yamlfmt format-gofumpt
 
 # Linting
 
-.PHONY: lint-yamlfmt lint-yamllint lint-actionlint lint-biome lint-golangci-lint lint-go-mod lint-govulncheck
+.PHONY: lint-yamlfmt lint-yamllint lint-actionlint lint-vale lint-golangci-lint lint-go-mod lint-govulncheck
 
 lint-yamlfmt:
 	yamlfmt -lint .
@@ -38,8 +35,9 @@ lint-yamllint:
 lint-actionlint:
 	actionlint
 
-lint-biome:
-	biome format .
+lint-vale:
+	vale --no-global sync
+	vale --no-global .
 
 lint-golangci-lint:
 	$(GOLANGCI_LINT) run ./...
@@ -50,7 +48,7 @@ lint-go-mod:
 lint-govulncheck:
 	GOTOOLCHAIN=go$(GO_VERSION) go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...
 
-lint: lint-yamlfmt lint-yamllint lint-actionlint lint-biome lint-golangci-lint lint-go-mod lint-govulncheck
+lint: lint-yamlfmt lint-yamllint lint-actionlint lint-vale lint-golangci-lint lint-go-mod lint-govulncheck
 
 # Building
 

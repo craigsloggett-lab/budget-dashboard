@@ -36,3 +36,13 @@ go.work.sum
 
 # macOS
 .DS_Store
+
+# Keep the custom Vale style, ignore styles from Vale packages.
+/.vale/styles/*
+!/.vale/styles/Global/
+
+# Keep vocabularies and views, ignore grammars and templates from `vale sync`.
+!/.vale/styles/config/
+/.vale/styles/config/*
+!/.vale/styles/config/views/
+!/.vale/styles/config/vocabularies/

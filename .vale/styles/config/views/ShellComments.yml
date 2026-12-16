@@ -1,0 +1,12 @@
+engine: textfsm
+template: |
+  Value List Comment (.*)
+
+  Start
+    ^\s*#\s+shellcheck\s
+    ^\s*#\s+[\w./-]+\.\w+\s*$$
+    ^\s*#\s+${Comment}
+scopes:
+  - name: comment
+    expr: Comment
+    type: text

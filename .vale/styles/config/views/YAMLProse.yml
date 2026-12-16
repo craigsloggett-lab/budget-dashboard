@@ -1,0 +1,14 @@
+engine: dasel
+scopes:
+  - name: description
+    expr: '[$this, search(has("description"))...].filter(has("description")).map($this["description"])'
+    type: md
+  - name: message
+    expr: '[$this, search(has("message"))...].filter(has("message")).map($this["message"])'
+    type: md
+  - name: note
+    expr: '[$this, search(has("note"))...].filter(has("note")).map($this["note"])'
+    type: md
+  - name: placeholder
+    expr: '[$this, search(has("placeholder"))...].filter(has("placeholder")).map($this["placeholder"])'
+    type: md

@@ -1,0 +1,12 @@
+extends: existence
+message: Stacked hedges in '%s'. Hedge once, where the uncertainty is real.
+level: error
+ignorecase: true
+raw:
+  - \b(?:can|could|may|might)\s+
+tokens:
+  - often
+  - perhaps
+  - possibly
+  - potentially
+  - sometimes

@@ -1,0 +1,10 @@
+extends: existence
+message: Heading '%s' opens with an article. Drop it or name the topic.
+level: warning
+vocab: false
+scope:
+  - heading
+  - table.header
+  - strong
+raw:
+  - ^(?:The|A|An)\s.*

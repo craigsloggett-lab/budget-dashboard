@@ -1,0 +1,13 @@
+extends: write-good.TooWordy
+level: warning
+tokens-:
+  - authorize
+  - equivalent
+  - implement
+  - it is
+  - it was
+  - maximum
+  - minimum
+  - requirement
+  - satisfy
+  - validate

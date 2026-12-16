@@ -1,0 +1,14 @@
+extends: existence
+message: Em dash or substitute '%s'. Use a comma, parentheses, or two sentences.
+level: error
+vocab: false
+raw:
+  - —
+  - '|'
+  - (?<!\d)–(?!\d)
+  - '|'
+  - (?<=[A-Za-z"”)])
+  - \s--?\s
+  - (?=[a-z(])
+  - (?=(?:[^"]*"[^"]*")*[^"]*\z)
+  - (?![^“]*”)

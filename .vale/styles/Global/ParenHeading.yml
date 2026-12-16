@@ -1,0 +1,10 @@
+extends: existence
+message: Heading '%s' carries a parenthetical. Move it to the text.
+level: warning
+vocab: false
+scope:
+  - heading
+  - table.header
+  - strong
+raw:
+  - .*\(.*\).*

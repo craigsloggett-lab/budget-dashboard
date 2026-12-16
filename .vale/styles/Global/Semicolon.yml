@@ -1,0 +1,6 @@
+extends: existence
+message: Semicolon. Use two sentences or a conjunction.
+level: error
+nonword: true
+tokens:
+  - ;

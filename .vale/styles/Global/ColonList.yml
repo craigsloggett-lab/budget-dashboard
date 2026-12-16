@@ -1,0 +1,6 @@
+extends: existence
+message: A colon introduces an inline list. Write it as a sentence.
+level: error
+raw:
+  - ':'
+  - (?=\s+(?:[^.:!?,]*,){2})

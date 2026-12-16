@@ -1,0 +1,7 @@
+extends: existence
+message: Bold on '%s'. Remove the bold.
+level: error
+nonword: true
+scope: strong
+tokens:
+  - .+

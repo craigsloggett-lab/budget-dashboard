@@ -1,0 +1,8 @@
+extends: existence
+message: List intro '%s' is a label standing in for a heading. Write a sentence. A heading would be the same label.
+level: warning
+vocab: false
+scope: text & doc(p:has(+ ul, + ol))
+raw:
+  - ^(?:[A-Z][a-z]+\s+(?:\d+|[IVX]+)|(?:First|Second|Third|Final|Last|Next)\s+[a-z]+)
+  - '[,:]\s[^.!?,:]{1,40}:$'

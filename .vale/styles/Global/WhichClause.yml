@@ -1,0 +1,6 @@
+extends: existence
+message: Split the `, which` clause into two sentences.
+level: error
+nonword: true
+tokens:
+  - ', which\b'

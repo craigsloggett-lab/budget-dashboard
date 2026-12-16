@@ -1,0 +1,11 @@
+extends: existence
+message: Heading '%s' frames a contest. Name the topic.
+level: error
+vocab: false
+ignorecase: true
+scope:
+  - heading
+  - table.header
+  - strong
+raw:
+  - .*\b(?:vs\.?|versus)(?:\s.*|$)

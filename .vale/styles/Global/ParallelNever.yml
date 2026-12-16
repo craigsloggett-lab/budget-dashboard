@@ -1,0 +1,7 @@
+extends: repetition
+message: Two never clauses in '%s'. Vary the structure.
+level: error
+ignorecase: true
+vocab: false
+tokens:
+  - never

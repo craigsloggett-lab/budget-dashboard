@@ -1,0 +1,11 @@
+extends: existence
+message: Pseudo-cleft '%s' stages a reveal. Lead with the subject and state the point once.
+level: warning
+vocab: false
+ignorecase: true
+raw:
+  - (?:\b(?:is|are|was|were)(?:n['’]t|\s+not|\s+never)\s+what(?!['’]s)\b
+  - (?!\s+(?:I|you|we|is|are|was|were)\b)
+  - '|\bbut\s+[^.,;:]{1,40}(?<!\b(?:this|that|here|it|there))'
+  - \s(?:is|are|was|were)\s+what\b
+  - '|\b(?:is|are|was|were)\s+what\s+[a-z]+(?:\s+(?:here|now|most))?\.)'

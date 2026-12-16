@@ -1,0 +1,7 @@
+extends: existence
+message: Check '%s' for a contrast nobody claimed. State the point directly.
+level: error
+vocab: false
+raw:
+  - ',\s+not\b'
+  - (?!\s+(?:all|every|everyone|everything|many|much)\b)
