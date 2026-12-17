@@ -58,6 +58,7 @@ jobs:
         shell: sh
 
       - name: Bump ${{ matrix.files[0].path }}
+        id: first
         uses: craigsloggett/bump-version@85e673033cf965281d41ec89c94189a335fa7633 # v1.1.1
         with:
           file: ${{ matrix.files[0].path }}
@@ -65,28 +66,23 @@ jobs:
           version: ${{ steps.latest.outputs.version }}
 
       - name: Bump ${{ matrix.files[1].path }}
+        id: second
         uses: craigsloggett/bump-version@85e673033cf965281d41ec89c94189a335fa7633 # v1.1.1
         with:
           file: ${{ matrix.files[1].path }}
           key: ${{ matrix.files[1].key }}
           version: ${{ steps.latest.outputs.version }}
 
-      - name: Get Changed Files
-        id: changed-files
-        run: sh .github/scripts/list-changed-files.sh
-        shell: sh
-
       - name: Publish Available Updates in Step Summary
-        if: steps.changed-files.outputs.files != ''
+        if: steps.first.outputs.changed == 'true' || steps.second.outputs.changed == 'true'
         env:
           TOOL: ${{ matrix.tool }}
           VERSION: ${{ steps.latest.outputs.version }}
-          FILES: ${{ steps.changed-files.outputs.files }}
         run: sh .github/scripts/publish-update-summary.sh
         shell: sh
 
       - name: Create GitHub Pull Request
-        if: steps.changed-files.outputs.files != ''
+        if: steps.first.outputs.changed == 'true' || steps.second.outputs.changed == 'true'
         id: create-github-pull-request
         uses: craigsloggett/create-github-pull-request@29f3cbd0faff8c1bc2bfebc5cf1598fb8b6f417e # v1.1.0
         with:
@@ -94,7 +90,8 @@ jobs:
           body: |-
             Bump the pinned `${{ matrix.tool }}` version to `${{ steps.latest.outputs.version }}` in:
 
-            ${{ steps.changed-files.outputs.files }}
+            ${{ steps.first.outputs.changed == 'true' && format('- `{0}`', steps.first.outputs.file) || '' }}
+            ${{ steps.second.outputs.changed == 'true' && format('- `{0}`', steps.second.outputs.file) || '' }}
           branch: update/bump-${{ matrix.tool }}-${{ steps.latest.outputs.version }}
           token: ${{ secrets.GH_TOKEN }}
 
