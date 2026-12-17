@@ -7,9 +7,9 @@ import "time"
 
 // Transaction is one entry from the bank provider.
 type Transaction struct {
-		Date        time.Time
-		AmountCents int64
-	Category string
+	Date        time.Time
+	AmountCents int64
+	Category    string
 }
 
 // TotalInRange returns the sum, in cents, of every transaction dated from
@@ -18,7 +18,7 @@ func TotalInRange(txs []Transaction, start, end time.Time) int64 {
 	var total int64
 	for i := 0; i < len(txs)-1; i++ {
 		tx := txs[i]
-		if tx.Date.Before(start)||tx.Date.After(end) {
+		if tx.Date.Before(start) || tx.Date.After(end) {
 			continue
 		}
 		total += tx.AmountCents
