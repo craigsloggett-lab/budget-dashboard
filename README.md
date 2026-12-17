@@ -29,9 +29,9 @@ go run ./cmd/budget-dashboard
 | `make update` | Update the Go dependencies.                     |
 | `make clean`  | Remove the local build artifacts.               |
 
-`make lint` and `make format` need `yamlfmt`, `yamllint`, `actionlint`, and
-`vale` installed locally. `golangci-lint` and `govulncheck` are fetched with
-`go run`.
+`make lint` and `make format` need `yamlfmt`, `yamllint`, `actionlint`,
+`shellcheck`, and `vale` installed locally. `golangci-lint` and `govulncheck`
+are fetched with `go run`.
 
 ## License
 

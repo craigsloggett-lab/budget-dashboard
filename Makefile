@@ -24,7 +24,7 @@ format: format-yamlfmt format-gofumpt
 
 # Linting
 
-.PHONY: lint-yamlfmt lint-yamllint lint-actionlint lint-vale lint-golangci-lint lint-go-mod lint-govulncheck
+.PHONY: lint-yamlfmt lint-yamllint lint-actionlint lint-shellcheck lint-vale lint-golangci-lint lint-go-mod lint-govulncheck
 
 lint-yamlfmt:
 	yamlfmt -lint .
@@ -34,6 +34,9 @@ lint-yamllint:
 
 lint-actionlint:
 	actionlint
+
+lint-shellcheck:
+	find . \( -path '*/.git' -o -path '*/.local' \) -prune -o -name '*.sh' -exec shellcheck {} +
 
 lint-vale:
 	vale --no-global sync
@@ -48,7 +51,7 @@ lint-go-mod:
 lint-govulncheck:
 	GOTOOLCHAIN=go$(GO_VERSION) go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...
 
-lint: lint-yamlfmt lint-yamllint lint-actionlint lint-vale lint-golangci-lint lint-go-mod lint-govulncheck
+lint: lint-yamlfmt lint-yamllint lint-actionlint lint-shellcheck lint-vale lint-golangci-lint lint-go-mod lint-govulncheck
 
 # Building
 
