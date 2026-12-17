@@ -1,0 +1,101 @@
+name: Generate
+
+on: pull_request
+
+permissions: {}
+
+jobs:
+  generate:
+    name: Files
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.patch.outputs.changed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Generate Files
+        run: go generate ./...
+        shell: sh
+
+      - name: Create Patch
+        id: patch
+        env:
+          PATCH: ${{ runner.temp }}/generate.patch
+        run: sh .github/scripts/create-patch.sh
+        shell: sh
+
+      - name: Upload Patch
+        if: steps.patch.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: generate-patch
+          path: ${{ runner.temp }}/generate.patch
+          retention-days: 1
+
+  push:
+    name: Push
+    needs: generate
+    if: needs.generate.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Shared with Format and Assist, so pushes to a pull request never race.
+    concurrency:
+      group: pr-push-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions: {}
+    steps:
+      - name: Create App Token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Download Patch
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: generate-patch
+          path: ${{ runner.temp }}
+
+      - name: Resolve App Identity
+        id: bot
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: sh .github/scripts/resolve-app-identity.sh
+        shell: sh
+
+      # The skip marker lets Dependabot keep rebasing a branch this commit is on.
+      - name: Push Patch
+        env:
+          PATCH: ${{ runner.temp }}/generate.patch
+          MESSAGE: |-
+            chore: Regenerate derived files
+
+            [dependabot skip]
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BOT_NAME: ${{ steps.bot.outputs.name }}
+          BOT_EMAIL: ${{ steps.bot.outputs.email }}
+        run: sh .github/scripts/push-patch.sh
+        shell: sh
