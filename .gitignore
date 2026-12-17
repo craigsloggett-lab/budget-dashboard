@@ -33,3 +33,6 @@ go.work.sum
 # .vscode/
 # Local artifacts
 .local/
+
+# macOS
+.DS_Store

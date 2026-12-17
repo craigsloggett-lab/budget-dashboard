@@ -2,7 +2,7 @@ name: Update
 
 on:
   schedule:
-    # Run weekly on Mondays at 10:00 UTC
+    # Run weekly on Mondays at 10:00 UTC.
     - cron: 0 10 * * 1
   workflow_dispatch:
 
@@ -13,31 +13,90 @@ concurrency:
 permissions: {}
 
 jobs:
-  bump:
-    name: Bump
-    # yamllint disable-line rule:line-length
-    uses: craigsloggett/github-workflows/.github/workflows/update-terraform-provider.yml@0efb636aaa7d81ee74c43bef37c53a7d9820f695 # v0.1.1
-    with:
-      tools: |
-        - tool: govulncheck
-          scope: build
-          files:
-            - path: .github/workflows/lint.yml
-              key: >-
-                .jobs.govulncheck.steps[] |
-                select(.env.GOVULNCHECK_VERSION) |
-                .env.GOVULNCHECK_VERSION
-            - path: Makefile
-              key: GOVULNCHECK_VERSION
-        - tool: golangci-lint
-          scope: build
-          files:
-            - path: .github/workflows/lint.yml
-              key: >-
-                .jobs["golangci-lint"].steps[] |
-                select(.uses | test("golangci/golangci-lint-action")) |
-                .with.version
-            - path: Makefile
-              key: GOLANGCI_LINT_VERSION
-    secrets:
-      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+  tool:
+    name: Bump ${{ matrix.tool }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tool: govulncheck
+            scope: build
+            endpoint: https://proxy.golang.org/golang.org/x/vuln/@latest
+            files:
+              - path: .github/workflows/security.yml
+                key: >-
+                  .jobs.govulncheck.steps[] |
+                  select(.env.GOVULNCHECK_VERSION) |
+                  .env.GOVULNCHECK_VERSION
+              - path: Makefile
+                key: GOVULNCHECK_VERSION
+          - tool: golangci-lint
+            scope: build
+            endpoint: https://proxy.golang.org/github.com/golangci/golangci-lint/v2/@latest
+            files:
+              - path: .github/workflows/lint.yml
+                key: >-
+                  .jobs["golangci-lint"].steps[] |
+                  select(.uses | test("golangci/golangci-lint-action")) |
+                  .with.version
+              - path: Makefile
+                key: GOLANGCI_LINT_VERSION
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ secrets.GH_TOKEN }}
+
+      - name: Resolve Latest Version
+        id: latest
+        env:
+          TOOL: ${{ matrix.tool }}
+          ENDPOINT: ${{ matrix.endpoint }}
+        run: sh .github/scripts/resolve-latest-version.sh
+        shell: sh
+
+      - name: Bump ${{ matrix.files[0].path }}
+        id: first
+        uses: craigsloggett/bump-version@85e673033cf965281d41ec89c94189a335fa7633 # v1.1.1
+        with:
+          file: ${{ matrix.files[0].path }}
+          key: ${{ matrix.files[0].key }}
+          version: ${{ steps.latest.outputs.version }}
+
+      - name: Bump ${{ matrix.files[1].path }}
+        id: second
+        uses: craigsloggett/bump-version@85e673033cf965281d41ec89c94189a335fa7633 # v1.1.1
+        with:
+          file: ${{ matrix.files[1].path }}
+          key: ${{ matrix.files[1].key }}
+          version: ${{ steps.latest.outputs.version }}
+
+      - name: Publish Available Updates in Step Summary
+        if: steps.first.outputs.changed == 'true' || steps.second.outputs.changed == 'true'
+        env:
+          TOOL: ${{ matrix.tool }}
+          VERSION: ${{ steps.latest.outputs.version }}
+        run: sh .github/scripts/publish-update-summary.sh
+        shell: sh
+
+      - name: Create GitHub Pull Request
+        if: steps.first.outputs.changed == 'true' || steps.second.outputs.changed == 'true'
+        id: create-github-pull-request
+        uses: craigsloggett/create-github-pull-request@29f3cbd0faff8c1bc2bfebc5cf1598fb8b6f417e # v1.1.0
+        with:
+          title: 'chore(${{ matrix.scope }}): Bump ${{ matrix.tool }} to ${{ steps.latest.outputs.version }}'
+          body: |-
+            Bump the pinned `${{ matrix.tool }}` version to `${{ steps.latest.outputs.version }}` in:
+
+            ${{ steps.first.outputs.changed == 'true' && format('- `{0}`', steps.first.outputs.file) || '' }}
+            ${{ steps.second.outputs.changed == 'true' && format('- `{0}`', steps.second.outputs.file) || '' }}
+          branch: update/bump-${{ matrix.tool }}-${{ steps.latest.outputs.version }}
+          token: ${{ secrets.GH_TOKEN }}
+
+      - name: Publish Pull Request Summary
+        if: steps.create-github-pull-request.conclusion == 'success'
+        uses: craigsloggett/publish-pull-request-summary@ec0a0931be0ad9c8ad6d6d2775fbd7307be007f3 # v1.0.0
+        with:
+          url: ${{ steps.create-github-pull-request.outputs.url }}
