@@ -1,8 +1,0 @@
-extends: existence
-message: Bullet lead '%s' looks like a label. Fold it into the next sentence.
-level: suggestion
-vocab: false
-scope: text & doc(ul > li)
-raw:
-  - ^(?:A|An|The)\s+[^\s.!?*\d]+(?:\s+[^\s.!?*\d]+){0,3}\.
-  - (?=\s+[A-Z])

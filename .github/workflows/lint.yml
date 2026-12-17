@@ -80,17 +80,5 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install Vale
-        env:
-          VALE_VERSION: 3.32.0
-          VALE_SHA256: 2ef171fe912ba94b3d0c41460920140484704c78d5fcb21207b7279938124252
-        run: sh .github/scripts/install-vale.sh
-        shell: sh
-
-      - name: Sync Vale Packages
-        run: vale --no-global sync
-        shell: sh
-
       - name: Lint Prose
-        run: vale --no-global .
-        shell: sh
+        uses: craigsloggett/lint-prose@9e2e6def2a41df63de914adb9e16306f11a3bc7b # v0.2.1
