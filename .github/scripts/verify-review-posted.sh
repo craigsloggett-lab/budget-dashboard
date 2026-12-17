@@ -2,8 +2,9 @@
 #
 # Fails the Review workflow when Claude finished without posting its summary
 # comment. Claude can end a run early and still report success, so the
-# workflow checks the pull request for a comment from the app since the run
-# began.
+# workflow checks the pull request for a summary from the app since the run
+# began. Assist and Implement comment as the same app, so the script matches
+# the heading the review prompt asks for.
 
 set -euf
 
@@ -28,7 +29,8 @@ comments="$(gh api --method GET "repos/${REPOSITORY}/issues/${PR_NUMBER}/comment
 
 count="$(printf '%s\n' "${comments}" |
   jq --arg login "${APP_SLUG}[bot]" --arg since "${SINCE}" \
-    '[.[] | select(.user.login == $login and .created_at >= $since)] | length')" ||
+    '[.[] | select(.user.login == $login and .created_at >= $since and
+      ((.body // "") | startswith("## Code review")))] | length')" ||
   die "Couldn't read the comments on pull request ${PR_NUMBER}."
 
 [ "${count}" -gt 0 ] || die "Claude finished without posting a review summary."

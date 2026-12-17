@@ -60,7 +60,8 @@ jobs:
 
             1. Read the title, the description and the existing comments with `gh pr view`, and the whole diff
                with `gh pr diff`. Read the surrounding code in the checkout wherever the diff alone can't settle
-               a question.
+               a question. Read the existing inline review comments with exactly this command:
+               `gh api repos/{owner}/{repo}/pulls/${{ github.event.pull_request.number }}/comments --paginate`
             2. Look for defects the change introduces: wrong behaviour, unhandled errors and edge cases, races,
                broken contracts with callers, security problems, and tests that pass without proving anything.
                Check the changed files against any CLAUDE.md that applies to them.
@@ -82,6 +83,7 @@ jobs:
             --allowedTools "Bash(gh pr comment:*)"
             --allowedTools "Bash(gh pr diff:*)"
             --allowedTools "Bash(gh pr view:*)"
+            --allowedTools "Bash(gh api repos/{owner}/{repo}/pulls/${{ github.event.pull_request.number }}/comments:*)"
 
       # Claude can end a run early and still report success, so this step fails
       # a run that didn't post a summary.
