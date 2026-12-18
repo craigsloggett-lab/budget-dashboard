@@ -33,8 +33,10 @@ linters:
     revive:
       enable-default-rules: true
       rules:
-        # Go code here is written without comments, and this is the one doc comment revive checks in a main package.
+        # Go code here is written without comments, so the rules that require doc comments are off.
         - name: package-comments
+          disabled: true
+        - name: exported
           disabled: true
         - name: comment-spacings
         - name: confusing-naming
@@ -60,6 +62,8 @@ linters:
     staticcheck:
       checks:
         - all
+        # Package comments are not required.
+        - -ST1000
     varnamelen:
       ignore-decls:
         - w http.ResponseWriter
