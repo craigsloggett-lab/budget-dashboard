@@ -56,7 +56,16 @@ func ParseMonth(s string) (Month, error) {
 		return Month{}, fmt.Errorf("%w: %q", ErrInvalidMonth, s)
 	}
 
-	return Month{year: t.Year(), month: t.Month()}, nil
+	return MonthOf(t), nil
+}
+
+// MonthOf uses t's own time zone, without converting it.
+func MonthOf(t time.Time) Month {
+	return Month{year: t.Year(), month: t.Month()}
+}
+
+func (m Month) AddMonths(n int) Month {
+	return MonthOf(time.Date(m.year, m.month+time.Month(n), 1, 0, 0, 0, 0, time.UTC))
 }
 
 func (m Month) String() string {
