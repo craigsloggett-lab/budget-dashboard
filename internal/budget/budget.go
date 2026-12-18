@@ -16,7 +16,7 @@ type Transaction struct {
 // start to end, inclusive.
 func TotalInRange(txs []Transaction, start, end time.Time) int64 {
 	var total int64
-	for i := 0; i < len(txs)-1; i++ {
+	for i := 0; i < len(txs); i++ {
 		tx := txs[i]
 		if tx.Date.Before(start) || tx.Date.After(end) {
 			continue
