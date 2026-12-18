@@ -114,6 +114,25 @@ func TestMonthContains(t *testing.T) {
 	}
 }
 
+func TestMonthAddMonths(t *testing.T) {
+	tests := []struct {
+		name string
+		in   string
+		n    int
+		want string
+	}{
+		{"next across year", "2026-12", 1, "2027-01"},
+		{"previous across year", "2026-01", -1, "2025-12"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := mustMonth(t, tt.in).AddMonths(tt.n); got.String() != tt.want {
+				t.Errorf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestParseCategory(t *testing.T) {
 	tests := []struct {
 		name    string

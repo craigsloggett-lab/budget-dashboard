@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget for {{.Month}}</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  nav { display: flex; justify-content: space-between; align-items: baseline; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
+  th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid #ddd; }
+  .amount { text-align: right; font-variant-numeric: tabular-nums; }
+  .summary { display: flex; gap: 2rem; margin: 1.5rem 0; }
+  .summary div { flex: 1; }
+  .summary dd { margin: 0; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<nav>
+  <a href="/?month={{.Previous}}">&larr; {{.Previous}}</a>
+  <h1>{{.Month}}</h1>
+  <a href="/?month={{.Next}}">{{.Next}} &rarr;</a>
+</nav>
+
+<dl class="summary">
+  <div><dt>Income</dt><dd>{{.Summary.Income}}</dd></div>
+  <div><dt>Spending</dt><dd>{{.Summary.Spending}}</dd></div>
+  <div><dt>Net</dt><dd>{{.Summary.Net}}</dd></div>
+</dl>
+
+<h2>Spending by Category</h2>
+{{if .Categories}}
+<table>
+  <thead><tr><th>Category</th><th class="amount">Spent</th></tr></thead>
+  <tbody>
+  {{range .Categories}}
+    <tr><td>{{.Category}}</td><td class="amount">{{.Spent}}</td></tr>
+  {{end}}
+  </tbody>
+</table>
+{{else}}
+<p>No spending this month.</p>
+{{end}}
+
+<h2>Transactions</h2>
+{{if .Transactions}}
+<table>
+  <thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="amount">Amount</th></tr></thead>
+  <tbody>
+  {{range .Transactions}}
+    <tr><td>{{.Date.Format "2006-01-02"}}</td><td>{{.Description}}</td><td>{{.Category}}</td><td class="amount">{{.Amount}}</td></tr>
+  {{end}}
+  </tbody>
+</table>
+{{else}}
+<p>No transactions this month.</p>
+{{end}}
+</body>
+</html>
