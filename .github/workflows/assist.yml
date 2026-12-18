@@ -81,6 +81,7 @@ jobs:
       # The permission mode denies every command the tool list leaves out. Assist
       # is the only workflow that may open issues, and only for spin-off work.
       - name: Assist on Pull Request
+        id: claude
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         env:
           CLAUDE_LINT_HOOKS: 'true'
@@ -98,3 +99,17 @@ jobs:
             --append-system-prompt "Only open an issue when a person on this pull request asks for work to be
             split out. Write the issue so it stands alone: what to change, why, and a link back to this pull
             request. Start its body with @claude so the Implement workflow picks it up."
+
+      - name: Debug Hooks
+        if: ${{ !cancelled() }}
+        env:
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |-
+          ls -la "${RUNNER_TEMP}" | grep claude-hook || printf 'no hook state files\n'
+          cat "${RUNNER_TEMP}"/claude-hook-*.commit "${RUNNER_TEMP}"/claude-hook-*.ignored 2>/dev/null | head -20
+          printf 'hook mentions: %s\n' "$(grep -o -i 'hook' "${EXECUTION_FILE}" | wc -l)"
+          grep -o -E '(PostToolUse|Stop)[^"]{0,400}' "${EXECUTION_FILE}" | head -12
+          jq -r '.[] | select(.type == "assistant") | .message.content[] | select(.type == "tool_use") |
+            "TOOL \(.name) \(.input | tostring | .[0:160])"' "${EXECUTION_FILE}"
+        shell: sh
+
