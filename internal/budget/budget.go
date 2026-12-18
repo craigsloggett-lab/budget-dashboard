@@ -1,4 +1,4 @@
-// Package budget holds the domain types and the monthly totals behind the dashboard.
+// Package budget computes monthly totals from transactions.
 package budget
 
 import (
@@ -11,16 +11,15 @@ import (
 )
 
 var (
-	// ErrEmptyCategory is returned by ParseCategory for a blank name.
+	// ErrEmptyCategory is returned by ParseCategory.
 	ErrEmptyCategory = errors.New("category name is empty")
-	// ErrInvalidMonth is returned by ParseMonth for input that is not a YYYY-MM month.
+	// ErrInvalidMonth is returned by ParseMonth.
 	ErrInvalidMonth = errors.New("month must be in the form 2006-01")
 )
 
-// Cents is an amount of money in cents. Income is positive and spending is negative.
+// Cents is positive for income and negative for spending.
 type Cents int64
 
-// String formats c as dollars with two decimals and a leading minus sign when negative.
 func (c Cents) String() string {
 	sign := ""
 	abs := uint64(c)
@@ -32,12 +31,12 @@ func (c Cents) String() string {
 	return fmt.Sprintf("%s$%d.%02d", sign, abs/100, abs%100)
 }
 
-// Category is a spending category such as Groceries. Build one with ParseCategory.
+// Category is a spending category.
 type Category struct {
 	name string
 }
 
-// ParseCategory trims surrounding space and rejects an empty name.
+// ParseCategory trims surrounding space.
 func ParseCategory(s string) (Category, error) {
 	name := strings.TrimSpace(s)
 	if name == "" {
@@ -47,19 +46,18 @@ func ParseCategory(s string) (Category, error) {
 	return Category{name: name}, nil
 }
 
-// String returns the category name.
 func (c Category) String() string { return c.name }
 
-// IsZero reports whether c is the zero Category.
+// IsZero reports whether c is unset.
 func (c Category) IsZero() bool { return c.name == "" }
 
-// Month is a calendar month. Build one with ParseMonth.
+// Month is a calendar month.
 type Month struct {
 	year  int
 	month time.Month
 }
 
-// ParseMonth accepts only the form 2026-11.
+// ParseMonth accepts YYYY-MM.
 func ParseMonth(s string) (Month, error) {
 	t, err := time.Parse("2006-01", s)
 	if err != nil {
@@ -69,20 +67,19 @@ func ParseMonth(s string) (Month, error) {
 	return Month{year: t.Year(), month: t.Month()}, nil
 }
 
-// String returns the form ParseMonth accepts.
 func (m Month) String() string {
 	return fmt.Sprintf("%04d-%02d", m.year, int(m.month))
 }
 
-// IsZero reports whether m is the zero Month.
+// IsZero reports whether m is unset.
 func (m Month) IsZero() bool { return m == Month{} }
 
-// Contains judges t by its own year and month, without converting its time zone.
+// Contains uses t's own time zone, without converting it.
 func (m Month) Contains(t time.Time) bool {
 	return t.Year() == m.year && t.Month() == m.month
 }
 
-// Transaction is one dated movement of money. Income is positive and spending is negative.
+// Transaction is one dated movement of money.
 type Transaction struct {
 	Date        time.Time
 	Description string
@@ -90,14 +87,14 @@ type Transaction struct {
 	Amount      Cents
 }
 
-// Summary totals one month. Spending is a positive number.
+// Summary reports Spending as a positive amount.
 type Summary struct {
 	Income   Cents
 	Spending Cents
 	Net      Cents
 }
 
-// CategoryTotal is the positive amount spent in one category.
+// CategoryTotal reports Spent as a positive amount.
 type CategoryTotal struct {
 	Category Category
 	Spent    Cents
@@ -123,7 +120,7 @@ func Summarize(txs []Transaction, month Month) Summary {
 	return sum
 }
 
-// SpendingByCategory totals spending per category in month, largest first, then by name.
+// SpendingByCategory totals spending per category in month.
 func SpendingByCategory(txs []Transaction, month Month) []CategoryTotal {
 	spent := make(map[Category]Cents)
 	for _, trans := range txs {
