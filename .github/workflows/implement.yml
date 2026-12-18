@@ -70,6 +70,8 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           bot_id: ${{ steps.bot.outputs.id }}
           bot_name: ${{ steps.bot.outputs.name }}
+          settings: |-
+            {"attribution": {"commit": "", "pr": "", "sessionUrl": false}}
           allowed_bots: ${{ steps.app-token.outputs.app-slug }}
           branch_prefix: claude/
           claude_args: |-
