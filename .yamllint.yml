@@ -1,4 +1,3 @@
-# The Lint workflow, `make lint` and the Claude hooks all read this file.
 extends: relaxed
 
 rules:
