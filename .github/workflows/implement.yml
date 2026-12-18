@@ -65,6 +65,12 @@ jobs:
           install-only: true
           skip-cache: true
 
+      - name: Install gremlins
+        run: |-
+          version="$(awk '$1 == "GREMLINS_VERSION" { print $3 }' Makefile)"
+          go install "github.com/go-gremlins/gremlins/cmd/gremlins@${version}"
+        shell: sh
+
       - name: Install yamlfmt
         env:
           YAMLFMT_VERSION: v0.21.0
@@ -96,4 +102,5 @@ jobs:
             --max-turns 80
             --permission-mode acceptEdits
             --allowedTools "Bash(go build:*),Bash(go test:*),Bash(go vet:*)"
+            --allowedTools "Bash(git diff:*),Bash(git status:*),Bash(sh .github/scripts/report-mutants.sh:*)"
             --disallowedTools "Bash(gh issue create:*)"

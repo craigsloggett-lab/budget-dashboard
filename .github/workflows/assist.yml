@@ -63,6 +63,12 @@ jobs:
           install-only: true
           skip-cache: true
 
+      - name: Install gremlins
+        run: |-
+          version="$(awk '$1 == "GREMLINS_VERSION" { print $3 }' Makefile)"
+          go install "github.com/go-gremlins/gremlins/cmd/gremlins@${version}"
+        shell: sh
+
       - name: Install yamlfmt
         env:
           YAMLFMT_VERSION: v0.21.0
@@ -92,6 +98,7 @@ jobs:
             --max-turns 60
             --permission-mode acceptEdits
             --allowedTools "Bash(gh issue create:*),Bash(go build:*),Bash(go test:*),Bash(go vet:*)"
+            --allowedTools "Bash(git diff:*),Bash(git status:*),Bash(sh .github/scripts/report-mutants.sh:*)"
             --append-system-prompt "Only open an issue when a person on this pull request asks for work to be
                                     split out. Write the issue so it stands alone: what to change, why, and a
                                     link back to this pull request. Start its body with @claude so the

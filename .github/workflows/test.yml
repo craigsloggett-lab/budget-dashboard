@@ -26,3 +26,31 @@ jobs:
       - name: Run Tests
         run: go test -race -count=1 ./...
         shell: sh
+
+  mutation:
+    name: Mutation
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Install gremlins
+        run: |-
+          version="$(awk '$1 == "GREMLINS_VERSION" { print $3 }' Makefile)"
+          go install "github.com/go-gremlins/gremlins/cmd/gremlins@${version}"
+        shell: sh
+
+      - name: Report Mutants
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: sh .github/scripts/report-mutants.sh "origin/${BASE_REF}" >>"${GITHUB_STEP_SUMMARY}"
+        shell: sh
