@@ -17,14 +17,16 @@ permissions: {}
 jobs:
   implement:
     name: Claude
-    # The app's bot may start a run by opening an issue. Its comments are ignored.
     if: >-
-      (github.event_name == 'issues' &&
-      contains(github.event.issue.body, '@claude')) ||
-      (github.event_name == 'issue_comment' &&
-      !github.event.issue.pull_request &&
-      github.event.sender.type != 'Bot' &&
-      contains(github.event.comment.body, '@claude'))
+      (
+        github.event_name == 'issues' &&
+        contains(github.event.issue.body, '@claude')
+      ) || (
+        github.event_name == 'issue_comment' &&
+        !github.event.issue.pull_request &&
+        github.event.sender.type != 'Bot' &&
+        contains(github.event.comment.body, '@claude')
+      )
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -40,8 +42,6 @@ jobs:
           permission-issues: write
           permission-pull-requests: write
 
-      # Git pushes with the credentials checkout leaves behind, so they must be
-      # the app's. The default token can't push and wouldn't trigger CI.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,6 +53,23 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - name: Resolve golangci-lint Version
+        id: golangci-lint
+        run: awk '$1 == "GOLANGCI_LINT_VERSION" { print "version=" $3 }' Makefile >>"${GITHUB_OUTPUT}"
+        shell: sh
+
+      - name: Install golangci-lint
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: ${{ steps.golangci-lint.outputs.version }}
+          install-only: true
+
+      - name: Install yamlfmt
+        env:
+          YAMLFMT_VERSION: v0.21.0
+        run: go install "github.com/google/yamlfmt/cmd/yamlfmt@${YAMLFMT_VERSION}"
+        shell: sh
+
       - name: Resolve App Identity
         id: bot
         env:
@@ -61,10 +78,10 @@ jobs:
         run: sh .github/scripts/resolve-app-identity.sh
         shell: sh
 
-      # Assist hands off spin-off work as an issue the app opens, so the app's
-      # bot is allowed here. Implement must never open issues in turn.
       - name: Implement Issue
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        env:
+          CLAUDE_LINT_HOOKS: 'true'
         with:
           github_token: ${{ steps.app-token.outputs.token }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

@@ -36,3 +36,13 @@ go.work.sum
 
 # macOS
 .DS_Store
+
+# Claude Code
+!/.claude/
+/.claude/settings.local.json
+
+# Vale
+/.vale/*
+!/.vale/config/
+/.vale/config/*
+!/.vale/config/vocabularies/
