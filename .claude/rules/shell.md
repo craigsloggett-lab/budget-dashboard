@@ -3,8 +3,6 @@ paths:
   - '**/*.sh'
 ---
 
-<!-- vale Vale.Spelling = NO -->
-
 ## POSIX Compliance
 
 - Start every script with `#!/bin/sh`. Never use `#!/bin/bash` or

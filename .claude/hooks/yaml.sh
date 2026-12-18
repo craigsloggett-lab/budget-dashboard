@@ -26,4 +26,4 @@ done
 [ "$#" -gt 0 ] || exit 0
 
 yamlfmt "$@" >&2 || exit 2
-yamllint --config-file "${0%/*}/yamllint.yml" --strict "$@" >&2 || exit 2
+yamllint --strict "$@" >&2 || exit 2

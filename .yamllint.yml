@@ -1,5 +1,4 @@
-# The configuration the YAML lint action writes for a repository without one,
-# so the hook and the Lint workflow agree.
+# The Lint workflow, `make lint` and the Claude hooks all read this file.
 extends: relaxed
 
 rules:
@@ -35,3 +34,5 @@ rules:
 
   line-length:
     max: 120
+
+ignore-from-file: .gitignore

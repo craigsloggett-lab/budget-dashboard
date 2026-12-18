@@ -1,0 +1,7 @@
+bashisms?
+dedented
+heredocs?
+sourceable
+subshells?
+subtests?
+unrepresentable
