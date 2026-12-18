@@ -42,47 +42,60 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      - name: Record Start Time
+        id: start
+        run: printf 'time=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >>"${GITHUB_OUTPUT}"
+        shell: sh
+
       - name: Review Pull Request
-        if: github.event.action != 'labeled'
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           github_token: ${{ steps.app-token.outputs.token }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          plugin_marketplaces: https://github.com/anthropics/claude-plugins-official.git
-          plugins: code-review@claude-plugins-official
-          prompt: >-
-            /code-review:code-review
-            ${{ github.repository }}/pull/${{ github.event.pull_request.number }}
-            --comment
-          claude_args: |-
-            --max-turns 40
-            --allowedTools "mcp__github_inline_comment__create_inline_comment"
-            --allowedTools "Bash(gh pr comment:*)"
-            --allowedTools "Bash(gh pr diff:*)"
-            --allowedTools "Bash(gh pr view:*)"
-
-      # The stock review stops when Claude has already commented, so a
-      # requested pass says to carry on.
-      - name: Review Pull Request Again
-        if: github.event.action == 'labeled'
-        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
-        with:
-          github_token: ${{ steps.app-token.outputs.token }}
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          plugin_marketplaces: https://github.com/anthropics/claude-plugins-official.git
-          plugins: code-review@claude-plugins-official
           prompt: |-
-            /code-review:code-review ${{ github.repository }}/pull/${{ github.event.pull_request.number }} --comment
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
 
-            A maintainer asked for another review pass by adding the review label. Don't stop because the pull
-            request is a draft or because Claude has already commented on it. Review the current diff, and don't
-            repeat a finding that an existing review thread already covers.
+            Review this pull request. Its branch is checked out in the working directory.
+
+            1. Read the title, the description and the existing comments with `gh pr view`, and the whole diff
+               with `gh pr diff`. Read the surrounding code in the checkout wherever the diff alone can't settle
+               a question. Read the existing inline review comments with exactly this command:
+               `gh api repos/{owner}/{repo}/pulls/${{ github.event.pull_request.number }}/comments --paginate`
+            2. Look for defects the change introduces: wrong behaviour, unhandled errors and edge cases, races,
+               broken contracts with callers, security problems, and tests that pass without proving anything.
+               Check the changed files against any CLAUDE.md that applies to them.
+            3. Leave out style a linter or formatter catches, problems that predate the change, and anything you
+               can't tie to a concrete failure. Check every finding against the code before you post it.
+            4. Post each finding as an inline comment with `mcp__github_inline_comment__create_inline_comment`
+               and `confirmed: true`. Say what fails, with which input or state, and how to fix it. Add a
+               committable suggestion only when it fixes the finding completely.
+            5. Skip a finding that an existing review thread already covers.
+            6. Finish every run by posting one summary comment with `gh pr comment`. Start it with
+               `## Code review`, then give the number of findings or `No issues found`, and one line on what
+               you checked. Post it even when you have no findings.
+
+            Nobody reads your text output. Only the comments you post on the pull request count.
           claude_args: |-
+            --model claude-fable-5-2
             --max-turns 40
             --allowedTools "mcp__github_inline_comment__create_inline_comment"
             --allowedTools "Bash(gh pr comment:*)"
             --allowedTools "Bash(gh pr diff:*)"
             --allowedTools "Bash(gh pr view:*)"
+            --allowedTools "Bash(gh api repos/{owner}/{repo}/pulls/${{ github.event.pull_request.number }}/comments:*)"
+
+      # Claude can end a run early and still report success, so this step fails
+      # a run that didn't post a summary.
+      - name: Verify Review Posted
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          SINCE: ${{ steps.start.outputs.time }}
+        run: sh .github/scripts/verify-review-posted.sh
+        shell: sh
 
       - name: Remove Review Label
         if: ${{ !cancelled() && github.event.action == 'labeled' }}
