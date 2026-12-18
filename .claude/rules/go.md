@@ -5,6 +5,8 @@ paths:
   - '**/go.sum'
 ---
 
+<!-- vale Vale.Spelling = NO -->
+
 Write code a reviewer can understand one piece at a time.
 
 ## Sources
