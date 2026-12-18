@@ -55,9 +55,13 @@ Write code a reviewer can understand one piece at a time.
 ## Tests
 
 - Test behaviour through the exported API, so tests read like a spec.
-- Use a table with named subtests once three or more cases share a shape. Name
-  each case for the behaviour it checks. A case that needs its own setup is its
-  own test.
+- Write every test as a table of named subtests run with `t.Run`, even when it
+  has one case. Name each case for the behaviour it checks. A case that needs
+  its own setup is its own test.
+- Add a case only when the other cases leave its input class uncovered. Two
+  cases that take the same path through the code are one case.
+- Before committing a change that adds or changes tests, delegate to the
+  `test-pruner` agent. Keep its removals and relay the mutants it reports.
 - If a test is hard to write cleanly, fix the design instead of adding
   scaffolding.
 - Test only what the type system and linters can’t prove. That means pure logic

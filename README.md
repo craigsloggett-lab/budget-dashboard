@@ -21,13 +21,14 @@ go run ./cmd/budget-dashboard
 
 ## Development
 
-| Command       | Purpose                                         |
-| ------------- | ----------------------------------------------- |
-| `make lint`   | Run every linter CI runs except the prose one.  |
-| `make test`   | Run the tests with the race detector.           |
-| `make format` | Format the YAML and Go files.                   |
-| `make update` | Update the Go dependencies.                     |
-| `make clean`  | Remove the local build artifacts.               |
+| Command              | Purpose                                           |
+| -------------------- | ------------------------------------------------- |
+| `make lint`          | Run every linter CI runs except the prose one.    |
+| `make test`          | Run the tests with the race detector.             |
+| `make test-mutation` | Run mutation testing on the changes since `main`. |
+| `make format`        | Format the YAML and Go files.                     |
+| `make update`        | Update the Go dependencies.                       |
+| `make clean`         | Remove the local build artifacts.                 |
 
 `make lint` and `make format` need `yamlfmt`, `yamllint`, `actionlint`, and
 `shellcheck` installed locally. `golangci-lint` and `govulncheck` are fetched
