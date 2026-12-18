@@ -253,3 +253,68 @@ func TestSpendingByCategory(t *testing.T) {
 		})
 	}
 }
+
+func TestLargest(t *testing.T) {
+	nov := mustMonth(t, "2026-11")
+	food := mustCategory(t, "Groceries")
+
+	tests := []struct {
+		name   string
+		txs    []budget.Transaction
+		want   string
+		wantOK bool
+	}{
+		{"no transactions", nil, "", false},
+		{
+			"only income",
+			[]budget.Transaction{
+				{Date: date(2026, 11, 1, 0, 0, 0, 0), Description: "pay", Category: food, Amount: 5000},
+			},
+			"", false,
+		},
+		{
+			"zero amount is not spending",
+			[]budget.Transaction{
+				{Date: date(2026, 11, 1, 0, 0, 0, 0), Description: "free", Category: food, Amount: 0},
+			},
+			"", false,
+		},
+		{
+			"only other months",
+			[]budget.Transaction{
+				{Date: date(2026, 10, 31, 23, 59, 59, 0), Description: "oct", Category: food, Amount: -9000},
+				{Date: date(2026, 12, 1, 0, 0, 0, 0), Description: "dec", Category: food, Amount: -9000},
+			},
+			"", false,
+		},
+		{
+			"largest spending wins over income and other months",
+			[]budget.Transaction{
+				{Date: date(2026, 11, 2, 0, 0, 0, 0), Description: "small", Category: food, Amount: -500},
+				{Date: date(2026, 11, 3, 0, 0, 0, 0), Description: "big", Category: food, Amount: -4000},
+				{Date: date(2026, 11, 4, 0, 0, 0, 0), Description: "pay", Category: food, Amount: 900000},
+				{Date: date(2026, 10, 5, 0, 0, 0, 0), Description: "oct", Category: food, Amount: -90000},
+			},
+			"big", true,
+		},
+		{
+			"earliest wins a tie",
+			[]budget.Transaction{
+				{Date: date(2026, 11, 2, 0, 0, 0, 0), Description: "first", Category: food, Amount: -700},
+				{Date: date(2026, 11, 3, 0, 0, 0, 0), Description: "second", Category: food, Amount: -700},
+			},
+			"first", true,
+		},
+	}
+	for _, tcase := range tests {
+		t.Run(tcase.name, func(t *testing.T) {
+			got, found := budget.Largest(tcase.txs, nov)
+			if found != tcase.wantOK {
+				t.Fatalf("found = %v, want %v", found, tcase.wantOK)
+			}
+			if got.Description != tcase.want {
+				t.Errorf("Description = %q, want %q", got.Description, tcase.want)
+			}
+		})
+	}
+}

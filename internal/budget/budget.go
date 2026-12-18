@@ -123,6 +123,27 @@ func Summarize(txs []Transaction, month Month) Summary {
 	return sum
 }
 
+// Largest returns the spending transaction in month with the most negative amount.
+// It reports false when the month has no spending. The earliest such transaction
+// in txs wins a tie.
+func Largest(txs []Transaction, month Month) (Transaction, bool) {
+	var largest Transaction
+	var found bool
+
+	for _, trans := range txs {
+		if trans.Amount >= 0 || !month.Contains(trans.Date) {
+			continue
+		}
+
+		if !found || trans.Amount < largest.Amount {
+			largest = trans
+			found = true
+		}
+	}
+
+	return largest, found
+}
+
 // SpendingByCategory totals spending per category in month, largest first, then by name.
 func SpendingByCategory(txs []Transaction, month Month) []CategoryTotal {
 	spent := make(map[Category]Cents)
