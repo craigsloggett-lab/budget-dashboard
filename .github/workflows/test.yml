@@ -44,9 +44,7 @@ jobs:
           go-version-file: go.mod
 
       - name: Install gremlins
-        run: |-
-          version="$(awk '$1 == "GREMLINS_VERSION" { print $3 }' Makefile)"
-          go install "github.com/go-gremlins/gremlins/cmd/gremlins@${version}"
+        run: sh .github/scripts/install-gremlins.sh
         shell: sh
 
       - name: Report Mutants

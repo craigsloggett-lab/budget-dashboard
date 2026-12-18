@@ -28,7 +28,9 @@ gremlins unleash --silent --diff "${base}" --output "${report}" >&2 ||
 
 printf '%s\n\n' '### Mutation Testing'
 
-if [ "$(jq -r '.mutants_total' "${report}")" -eq 0 ]; then
+tested="$(jq -r '.mutants_total - .mutants_skipped' "${report}")"
+
+if [ "${tested}" -eq 0 ]; then
   printf '%s\n' "No mutants in the Go code that differs from \`${base}\`."
   exit 0
 fi
@@ -36,13 +38,20 @@ fi
 digest="$(jq -r '[.files[]?.mutations[]? | select(.status == "KILLED") | .id] | sort | .[]' "${report}" |
   cksum | cut -d ' ' -f 1)"
 
-jq -r --arg digest "${digest}" '
-  "Killed \(.mutants_killed) of \(.mutants_total) mutants. " +
+# gremlins counts the mutants outside the diff as skipped, and sets the source
+# lines only on a mutant it ran.
+jq -r --arg digest "${digest}" --arg tested "${tested}" '
+  "Killed \(.mutants_killed) of \($tested) mutants. " +
   "\(.mutants_lived) survived and \(.mutants_not_covered) had no test reach them. " +
   "Digest \($digest).",
   "",
   (.files[]? | .file_name as $file | .mutations[]? |
-    select(.status == "LIVED" or .status == "NOT COVERED") |
-    "- \(.status) at `\($file):\(.line)`: `\(.original | gsub("^\\s+|\\s+$"; ""))` became " +
-    "`\(.mutated | gsub("^\\s+|\\s+$"; ""))`")
+    if .status == "LIVED" then
+      "- LIVED at `\($file):\(.line)`: `\(.original // "" | gsub("^\\s+|\\s+$"; ""))` became " +
+      "`\(.mutated // "" | gsub("^\\s+|\\s+$"; ""))`"
+    elif .status == "NOT COVERED" then
+      "- NOT COVERED at `\($file):\(.line)` in `\(.function // "unknown")`: \(.type // "mutant")"
+    else
+      empty
+    end)
 ' "${report}"
