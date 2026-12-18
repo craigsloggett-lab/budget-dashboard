@@ -25,3 +25,21 @@ func TotalInRange(txs []Transaction, start, end time.Time) int64 {
 
 	return total
 }
+
+// Largest returns the transaction with the greatest AmountCents. It reports
+// false when txs is empty. The earliest transaction wins a tie.
+func Largest(txs []Transaction) (Transaction, bool) {
+	if len(txs) == 0 {
+		return Transaction{}, false
+	}
+
+	largest := txs[0]
+
+	for _, tx := range txs[1:] {
+		if tx.AmountCents > largest.AmountCents {
+			largest = tx
+		}
+	}
+
+	return largest, true
+}
