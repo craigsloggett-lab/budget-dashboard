@@ -59,7 +59,7 @@ jobs:
 
       - name: Bump ${{ matrix.files[0].path }}
         id: first
-        uses: craigsloggett/bump-version@85e673033cf965281d41ec89c94189a335fa7633 # v1.1.1
+        uses: craigsloggett/bump-version@1976e6fa0bbd4d0f9cfec872eeb0e3a77b2484be # v1.1.3
         with:
           file: ${{ matrix.files[0].path }}
           key: ${{ matrix.files[0].key }}
@@ -67,7 +67,7 @@ jobs:
 
       - name: Bump ${{ matrix.files[1].path }}
         id: second
-        uses: craigsloggett/bump-version@85e673033cf965281d41ec89c94189a335fa7633 # v1.1.1
+        uses: craigsloggett/bump-version@1976e6fa0bbd4d0f9cfec872eeb0e3a77b2484be # v1.1.3
         with:
           file: ${{ matrix.files[1].path }}
           key: ${{ matrix.files[1].key }}
